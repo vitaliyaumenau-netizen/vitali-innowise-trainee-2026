@@ -1,0 +1,1 @@
+Для работы приложения требуется в папку `/test_data` внести файл `tiktok_google_play_reviews`
