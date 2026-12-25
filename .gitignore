@@ -12,4 +12,4 @@ __pycache__/
 # airflow temp files
 tmp/
 output/
-test_data/copy*
+**/test_data/copy*
