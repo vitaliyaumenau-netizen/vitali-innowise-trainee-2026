@@ -4,3 +4,7 @@ result_data/
 __pycache__/
 .venv/
 *.env
+logs/
+config/
+__pycache__/
+*.pyc
