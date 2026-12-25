@@ -1,5 +1,6 @@
 import datetime
 import os
+from pathlib import Path
 
 import pandas as pd
 from airflow.sdk import PokeReturnValue, dag, get_current_context, task, task_group
@@ -29,13 +30,14 @@ def file_processing_group(found_filepath: str):
             str: path to the CSV file with null values replaced
         """
 
-        OUTPUT_PATH: str = "/opt/airflow/tmp/replaced_null_values.csv"
+        OUTPUT_PATH = Path("/opt/airflow/tmp/replaced_null_values.csv")
 
+        OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
         print(f"Replacing null values in file: {filepath}")
         df = reader.read(filepath)
         df = transformer.replace_null_values(df)
         df.to_csv(OUTPUT_PATH, index=False, encoding="utf-8")
-        return OUTPUT_PATH
+        return str(OUTPUT_PATH)
 
     @task
     def sort_by_date(path: str) -> str:
@@ -52,6 +54,7 @@ def file_processing_group(found_filepath: str):
 
         OUTPUT_PATH: str = "/opt/airflow/tmp/sorted_data.csv"
 
+        
         print(f"Sorting file by date: {path}")
         df = reader.read(path)
         df = transformer.sort_by_date(df)
@@ -72,13 +75,14 @@ def file_processing_group(found_filepath: str):
 
         """
 
-        OUTPUT_PATH: str = "/opt/airflow/output/cleaned_data.csv"
+        OUTPUT_PATH = Path("/opt/airflow/output/cleaned_data.csv")
 
+        OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
         print(f"Cleaning content in file: {path}")
         df = reader.read(path)
         df = transformer.clean_content(df)
         df.to_csv(OUTPUT_PATH, index=False, encoding="utf-8")
-        return OUTPUT_PATH
+        return str(OUTPUT_PATH)
 
     step1 = replace_null_values(found_filepath)
     step2 = sort_by_date(step1)
