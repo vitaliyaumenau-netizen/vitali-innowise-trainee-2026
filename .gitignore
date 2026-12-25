@@ -8,3 +8,8 @@ logs/
 config/
 __pycache__/
 *.pyc
+
+# airflow temp files
+tmp/
+output/
+test_data/copy*
