@@ -3,10 +3,14 @@ import os
 from pathlib import Path
 
 import pandas as pd
-from airflow.sdk import PokeReturnValue, dag, get_current_context, task, task_group
+from airflow.sdk import PokeReturnValue, dag, get_current_context, task, task_group, Asset
 from plugins.reviews_csv_reader import ReviewsCsvReader
 from plugins.reviews_transformer import ReviewsTransformer
 from plugins.validator import Validator
+
+PROCESSED_REVIEWS = Asset(
+    "file:///opt/airflow/output/cleaned_data.csv"
+)
 
 @task_group(group_id="file_processing_group")
 def file_processing_group(found_filepath: str):
@@ -61,7 +65,7 @@ def file_processing_group(found_filepath: str):
         df.to_csv(OUTPUT_PATH, index=False, encoding="utf-8")
         return OUTPUT_PATH
 
-    @task
+    @task(outlets=[PROCESSED_REVIEWS])
     def clean_content(path: str) -> str:
         """
         
@@ -117,7 +121,7 @@ def file_sensor_dag():
         ref_date = context.get("data_interval_start") or context.get("logical_date") or context["dag_run"].start_date
         context_time = ref_date.timestamp()
 
-        file_mtime = os.path.getatime(filepath)
+        file_mtime = os.path.getmtime(filepath)
 
         if file_mtime > context_time: 
             print("changes detected")
@@ -139,7 +143,7 @@ def file_sensor_dag():
                 str: task_id of the next task to execute based on the file size
         """
         print(f"file size: {os.path.getsize(found_filepath)}")
-        if Validator.is_effectively_empty(found_filepath):
+        if Validator.is_effectively_empty(found_filepath, skip_header=True):
             print(f"File {found_filepath} is empty, skipping processing.")
             return "empty_file_processing"
 
@@ -156,7 +160,7 @@ def file_sensor_dag():
 
     # Linking tasks
     file_path = wait_for_file(
-        "/opt/airflow/dags/test_data/copy_tiktok_google_play_reviews.csv"
+        "/opt/airflow/dags/test_data/tiktok_google_play_reviews.csv"
     )
     branch = process_file_size(file_path)
     empty_task = empty_file_processing(file_path)

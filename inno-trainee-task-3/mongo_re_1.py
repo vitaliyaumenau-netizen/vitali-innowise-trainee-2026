@@ -3,7 +3,7 @@ top_5_frequently_occurring_comments = [
         '$match': {
             'content': {
                 '$type': 'string', 
-                '$ne': ''
+                '$ne': '-'
             }
         }
     }, {

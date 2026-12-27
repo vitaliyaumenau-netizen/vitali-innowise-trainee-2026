@@ -1,5 +1,5 @@
 from urllib.parse import quote_plus
-from pymongo import MongoClient
+from pymongo import MongoClient, ReplaceOne
 
 from airflow.hooks.base import BaseHook
 from airflow.models import Variable
@@ -77,7 +77,22 @@ class FileLoaderToMongo:
             records = parser.read_csv()
 
             if records:
-                collection.insert_many(records)
+                
+                if any(not record.get("reviewId") for record in records):
+                    raise ValueError("Every record must have a reviewId")
+                
+                collection.create_index("reviewId", unique=True)
+                collection.bulk_write(
+                    [
+                        ReplaceOne(
+                            {"reviewId": record["reviewId"]},
+                            record,
+                            upsert=True,
+                        )
+                        for record in records
+                    ],
+                    ordered=False,
+                )
                 print(f"Successfully inserted {len(records)} records into {self.collection_name}")
             else:
                 print(f"No records to insert into {self.collection_name}")

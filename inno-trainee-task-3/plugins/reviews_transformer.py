@@ -25,14 +25,14 @@ class ReviewsTransformer:
         Replaces null values in the CSV file with a specified value.
 
         Args:
-            null_value (str): The value to replace nulls with. Default is "N/A".
+            df (pd.DataFrame): The DataFrame to process.
 
         Returns:
             pd.DataFrame: A DataFrame with null values replaced.
         """
         str_cols = df.select_dtypes(include=["object", "string"]).columns
         for col in str_cols:
-            df[col] = df[col].replace(r"^\s*(null|none|na|n/a)?\s*$", pd.NA, regex=True)
+            df[col] = df[col].replace(r"^\s*(null|none|na|n/a)?\s*$", "-", regex=True)
         return df.fillna(self.null_replacement_value)
 
     def sort_by_date(self, df: pd.DataFrame) -> pd.DataFrame:
@@ -40,7 +40,7 @@ class ReviewsTransformer:
         Sorts the DataFrame by a specified date column.
 
         Args:
-            data_column (str): The name of the date column to sort by. Default is "review_date".
+            df (pd.DataFrame): The DataFrame to process.
 
         Returns:
             pd.DataFrame: A DataFrame sorted by the specified date column.
@@ -55,7 +55,7 @@ class ReviewsTransformer:
         Cleans the content column by removing leading/trailing whitespace and replacing empty strings with a specified value.
 
         Args:
-            content_column (str): The name of the content column to clean. Default is "content".
+            df (pd.DataFrame): The DataFrame to process.
 
         Returns:
             pd.DataFrame: A DataFrame with cleaned content.
