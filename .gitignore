@@ -3,4 +3,13 @@ result_data/
 .idea/
 __pycache__/
 .venv/
-.env
+*.env
+logs/
+config/
+__pycache__/
+*.pyc
+
+# airflow temp files
+tmp/
+output/
+**/test_data/copy*
